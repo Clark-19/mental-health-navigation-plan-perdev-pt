@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Mental Health Navigation Plan</title>
+    <style>
+        /* --- 1. RESET & ENVIRONMENT --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Wood texture background */
+            background-color: #5D4037;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
+                
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+        }
+
+        /* --- 2. FONTS --- */
+        .font-hand { font-family: 'Segoe Script', 'Brush Script MT', cursive; color: #4a4a4a; }
+        .font-type { font-family: 'Courier New', monospace; font-weight: bold; color: #333; }
+        .font-title { font-family: 'Palatino Linotype', 'Book Antiqua', serif; }
+
+        /* --- 3. THE BOOK CONTAINER --- */
+        .scene {
+            position: relative;
+            width: 1000px;
+            height: 650px;
+            perspective: 1500px; /* 3D Depth */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .book {
+            position: relative;
+            width: 450px; /* Width of ONE page */
+            height: 600px;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+        }
+
+        /* Opened State Adjustment */
+        .book.open {
+            transform: translateX(225px); /* Shifts right to center the spine */
+        }
+
+        /* --- 4. PAGES (The Paper) --- */
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center; /* Pivot from spine */
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* Z-Index Stacking (Crucial for visibility) */
+        #p1 { z-index: 7; }
+        #p2 { z-index: 6; }
+        #p3 { z-index: 5; }
+        #p4 { z-index: 4; }
+        #p5 { z-index: 3; }
+        #p6 { z-index: 2; }
+        #p7 { z-index: 1; }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* --- 5. FRONT AND BACK FACES --- */
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Hides the reverse side when turned */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: inset 5px 0 10px rgba(0,0,0,0.1), 3px 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .front {
+            background-color: #f7f1e3; /* Cream paper */
+            /* Dotted Grid Pattern */
+            background-image: radial-gradient(#aaa 1px, transparent 1px);
+            background-size: 20px 20px;
+            border-radius: 0 10px 10px 0;
+            padding: 30px;
+            border-left: 5px solid rgba(0,0,0,0.05); /* Spine crease */
+        }
+
+        .back {
+            background-color: #f7f1e3;
+            background-image: radial-gradient(#aaa 1px, transparent 1px);
+            background-size: 20px 20px;
+            transform: rotateY(180deg); /* Pre-rotate back side */
+            border-radius: 10px 0 0 10px;
+            padding: 30px;
+            border-right: 5px solid rgba(0,0,0,0.05); /* Spine crease */
+        }
+
+        /* --- 6. COVER DESIGN (Page 1 Front) --- */
+        #p1 .front {
+            background: #2c3e50; /* Dark Blue Leather */
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' opacity='0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.1'/%3E%3C/svg%3E");
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid #1a252f;
+            color: #FFFDE1; /* Beige */
+        }
+
+        .cover-border {
+            border: 2px solid #FFFDE1;
+            padding: 20px;
+            width: 80%;
+            height: 80%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        /* --- 7. DECORATIVE ELEMENTS --- */
+        .tape {
+            position: absolute;
+            height: 30px;
+            width: 100px;
+            background-color: rgba(255, 99, 71, 0.6);
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .sticky-note {
+            background-color: #fffa65;
+            padding: 15px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            font-family: 'Segoe Script', cursive;
+            transform: rotate(2deg);
+            margin: 20px 0;
+            width: 90%;
+            align-self: center;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 10px 10px 30px 10px;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+            transform: rotate(-3deg);
+            margin: 10px auto;
+            text-align: center;
+            width: 80%;
+        }
+        .polaroid-img {
+            background-color: #ddd;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 2rem;
+        }
+
+        .input-line {
+            border: none;
+            border-bottom: 2px dashed #888;
+            background: transparent;
+            font-family: 'Segoe Script', cursive;
+            font-size: 1.1rem;
+            width: 60%;
+            outline: none;
+            color: #000;
+        }
+
+        /* --- 8. UTILITY TEXT --- */
+        h2 { border-bottom: 2px solid #333; margin-bottom: 10px; padding-bottom: 5px; }
+        p, li { line-height: 1.6; margin-bottom: 8px; }
+        .guide-msg {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            text-align: center;
+            color: #888;
+            font-size: 0.8rem;
+            font-style: italic;
+            animation: pulse 2s infinite;
+        }
+        .hidden { display: none; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div class="book" id="book">
+            
+            <div class="page" id="p1">
+                <div class="front">
+                    <div class="cover-border">
+                        <h1 class="font-title" style="font-size: 2.5rem; text-shadow: 2px 2px 0px #000; color: #FFFDE1; ">MY MENTAL HEALTH<br>NAVIGATION PLAN</h1>
+                        <br><p class="font-hand" style="margin-top: 10px; color: #fff;">A BETTER HABITS <br> = <br> A BETTER MENTAL HEALTH</p>
+                        <div class="guide-msg" style="color: #FFFDE1;">Click cover to open</div>
+                    </div>
+                </div>
+                <div class="back">
+                    <div style="text-align: center; margin-top: 50px; opacity: 0.6;">
+                        <h1>PERDEV PERFORMANCE TASK</h1>
+                        <br><p style="text-align: center;"><b>SUBMITTED TO:</b><br> LINDSAY KATE C. PIZON</p>
+                        <br><p style="text-align: center;"><b>DATE SUBMITTED:</b><br> 01/17/2026</p>
+                        <br><p><strong>TASK DESCRIPTION:</strong></p>
+                    <div style="border: 2px dashed #555; padding: 10px; margin: 10px 0;">
+                        <p class="font-hand">Create a Mental Health Navigation Plan composed of the following:</p>
+                        <p class="font-hand">1. Self-Assessment Section</p>
+                        <p class="font-hand">2. Coping Strategies Section</p>
+                        <p class="font-hand">3. Action Plan Section</p>
+                        <p class="font-hand">4. Reflection Section</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="p2">
+                <div class="front">
+                    <div class="polaroid" style="transform: rotate(3deg); margin-top: 40px;">
+                        <div class="polaroid-img">👤</div>
+                        <p class="font-hand" style="margin-top:5px;">Self Portrait</p>
+                    </div>
+                    <h2 class="font-type" style="margin-top: 20px; text-align: center;">My Profile</h2>
+                    <p style="text-align: center;"><b>NAME:</b><br> JAMES CLARK D. DIAZ</p>
+                    <br><p style="text-align: center;"><b>GRADE & SECTION:</b><br> GRADE 12 ST. DOMINIC</p>
+                    <br><p style="text-align: center;"><b>STRAND:</b><br> STEM</p>
+                    <div class="guide-msg">Click right page to turn &rarr;</div>
+                </div>
+                <div class="back">
+                    <h2 class="font-type">🔍 Self-Assessment</h2>
+                    <h3 style="text-align: center;"><b>STRESSORS</b></h3>
+                    <p class="font-hand"  style="text-align: center;">Things that stress me:</p>
+                    <p><b>Schools/Academics</b></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Tight Deadlines of tasks</li>
+                    </ul>
+                    <p><b>Psychological / Cognitive</b></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Executive dysfunction</li>
+                        <li>Distractible (phone, maladaptive daydreaming)</li>
+                        <li>Trouble focusing & Mental Fatigue</li>
+                    </ul>
+                    <p><b>Emotional</b></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Overthinking</li>
+                        <li>Low self-confidence</li>
+                        <li>Feeling overwhelmed</li>
+                    </ul>
+                    <p><b>Personal Expectations</b></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Fear of falling behind</li>
+                        <li>High self-pressure</li>
+                    </ul>
+                    
+                </div>
+            </div>
+
+            <div class="page" id="p3">
+                <div class="front">
+                    <h2 class="font-type">‎ </h2>
+                    <h3 style="text-align: center;"><b>VULNERABILITY</b></h3>
+                    <p class="font-hand"  style="text-align: center;">The ways I react or feel when stress hits me:</p>
+                    <p><b>Schools/Academics</b></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Procrastinating</li>
+                    </ul>
+                    <p><b>Psychological / Cognitive</b></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Easily distracted by phone or daydreaming</li>
+                        <li>Trouble sustaining focus on tasks</li>
+                        <li>Mental fatigue from overthinking</li>
+                        <li>Difficulty starting tasks despite knowing what to do</li>
+                    </ul>
+                    <p><b>Emotional</b></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Feeling Anxiety or stressed</li>
+                        <li>Overthinking small mistakes or outcomes</li>
+                    </ul>
+                    <p><b>Personal Expectations</b></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Putting too much pressure on myself</li>
+                        <li>Fear of not meeting my own standards</li>
+                    </ul>
+                    <div class="guide-msg">Click right page to turn &rarr;</div>
+                </div>
+                <div class="back">
+                    <h2 class="font-type">🛡️Coping Strategies</h2>
+                    <h3 style="text-align: center;"><b>HEALTHY HABITS</b></h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Fixing sleeping schedule</li>
+                        <li>Time managment</li>
+                        <li>Light Exercise or</li>
+                        <li>Short Walk</li>
+                        <li>Organize tasks with checklist or planner</li>
+                        <li>Balanced meals and hydration</li>
+                    </ul>
+                    <br><h3 style="text-align: center;"><b>PEOPLE OR SUPPORT SYSTEM</b></h3>
+                    <div class="sticky-note" style="background: #fdf7ee;">
+                        <ul style="margin-left: 20px;">
+                        <li>God/Jesus Christ</li>
+                        <li>Close Friends</li>
+                        <li>My Grandmother</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="p4">
+                <div class="front">
+                    <h2 class="font-type">‎ </h2>
+                    <h3 style="text-align: center;"><b>IMMEDIATE COPING METHODS <br>(DURING STRESSFUL MOMENTS)</b></h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Take 5–10 min break and breathe deeply</li>
+                        <li>Pray</li>
+                        <li>Meditate</li>
+                        <li>Self Reflect</li>
+                        <li>Positive self-talk</li>
+                    </ul>
+                    <h3 style="text-align: center;"><b>LONG-TERM STRATEGIES <br>(HABITS FOR A GOOD MENTAL HEALTH)</b></h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Take 5–10 min break and breathe deeply</li>
+                        <li>Pray</li>
+                        <li>Solitude</li>
+                        <li>Managing time wisely</li>
+                        <li>Break task into smaller steps</li>
+                        <li>Limit social media and phone</li>
+                        <li>Exercise</li>
+                        <li>Self discipline and consistent for a good habit </li>
+                    </ul>
+                </div>
+                <div class="back">
+                    <h2 class="font-type">⚔️ Action Plan</h2>
+                    <h3 style="text-align: center;"><b>SMART GOALS</b></h3>
+                    <div class="sticky-note" style="background: #fdf7ee; transform: rotate(-1deg);">
+                    <p>1. <span class="font-hand; color: #fff">Pray and do Bible Study Everyday.</span></p>
+                    <p>2. <span class="font-hand; color: #fff">Limit phone and daydreaming distractions.</span></p>
+                    <p>3. <span class="font-hand; color: #fff">Exercise at least 3 times per week to maintain energy and reduce fatigue.</span></p>
+                    <p>4. <span class="font-hand; color: #fff">Solitude thy self when things feels uneasy.</span></p>
+                    <p>5. <span class="font-hand; color: #fff">Once a task is given and the deadline is still far, do it at least 10-20 mins on that day.</span></p>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <div class="page" id="p5">
+                <div class="front">
+                    <h2 class="font-type">‎ </h2>
+                    
+                    <head>
+  <meta charset="UTF-8">
+  <title>Time and Routine</title>
+  <style>
+    .routine-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Georgia", serif;
+      background-color: #fdf7ee;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .routine-table th,
+    .routine-table td {
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    .routine-table th {
+      background-color: #e8dcc8;
+      font-weight: bold;
+    }
+
+    .routine-table tr:nth-child(even) {
+      background-color: #f6efe4;
+    }
+
+    .routine-table tr:hover {
+      background-color: #efe3d2;
+    }
+  </style>
+</head>
+
+
+<body>
+<h3 style="text-align: center;"><b>WEEKLY/DAILY ROUTINE</b></h3><br>
+<p style="text-align: center;"><b>MONDAY - THURSDAY</b></p>
+  <table class="routine-table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Routine</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>5:00 - 7:00</td>
+        <td><b>Morning Routine:</b> <br> Wake up, Cook Rice, Shower, Pray and Bible Study, Breakfast</td>
+      </tr>
+      <tr>
+        <td>7:00 - 17:00</td>
+        <td>Classes </td>
+      </tr>
+      <tr>
+        <td>17:00 - 21:00</td>
+        <td>Personal/School Task</td>
+      </tr>
+      <tr>
+        <td>21:00</td>
+        <td>Sleep</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+
+
+                    
+                </div>
+                <div class="back">
+                    <h2 class="font-type">‎ </h2>
+
+<body>
+<p style="text-align: center;"><b>FRIDAY - SATURDAY</b></p>
+  <table class="routine-table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Routine</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>5:00 - 7:00</td>
+        <td>Morning Routine</td>
+      </tr>
+        <td>7:00 - 21:00</td>
+        <td>Personal/School Task</td>
+      </tr>
+      <tr>
+        <td>21:00</td>
+        <td>Sleep</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+
+<body>
+<br><p style="text-align: center;"><b>SUNDAY</b></p>
+  <table class="routine-table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Routine</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>5:00 - 7:00</td>
+        <td>Morning Routine</td>
+      </tr>
+        <td>7:00 - 9:30</td>
+        <td>Personal/Shool Task</td>
+      </tr>
+      <tr>
+        <td>10:00 - 11:00</td>
+        <td>Church</td>
+      </tr>
+      <tr>
+        <td>13:00 - 21:00</td>
+        <td>Personal/School Task</td>
+      </tr>
+      <tr>
+        <td>21:00</td>
+        <td>Sleep</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+                    
+                </div>
+            </div>
+            
+            <div class="page" id="p6">
+                <div class="front">
+                    <h2 class="font-type">‎ </h2>
+                    <h3 style="text-align: center;"><b>CHECKLIST OF HEALTHY PRACTICES</b></h3><br>
+                    <div style="border: 2px dashed #555; padding: 10px; margin: 10px 0;">
+                        <p><input type="checkbox"> Praying</p>
+                        <p><input type="checkbox"> Bible Study</p>
+                        <p><input type="checkbox"> Exercise 3+ times per week</p>
+                        <p><input type="checkbox"> Drink 8 Cups of Water a Day
+                        <p><input type="checkbox"> Limit phone / social media distractions</p>
+                        <p><input type="checkbox"> Self Reflect
+                        <p><input type="checkbox"> Do School Task Early
+                        <p><input type="checkbox"> Sleep at least 8 hours </p>
+                        <p><input type="checkbox"> Following My Healthy Habits </p>
+                        <p><input type="checkbox"> Following Weekly/Daily Routine</p>
+                        <p><input type="checkbox"> Following SMART Goal</p>
+                    </div>
+
+
+                    
+                </div>
+                <div class="back">
+                    <h2 class="font-type">💭 REFLECTION </h2>
+                    
+<head>
+<style>
+  .indent {
+  text-indent: 2em;
+}
+</style>
+</head>
+                    
+                    <p style="text-align: justify;" class="font-hand indent">I discovered that most of my stress comes from how I handle pressure, not just from the tasks themselves. When deadlines are tight, I tend to overthink, get distracted, and delay starting my work. I also realized that my focus and motivation are strongly affected by my routines, sleep, and mental state. Knowing this helped me understand that I am not lazy, but I struggle with consistency and self-discipline when I feel overwhelmed.</p>
+                    <br><p style="text-align: justify;" class="font-hand indent">Mental health planning is important because it helps me stay aware of my limits and emotions. Without a plan, I easily panic, procrastinate, or avoid responsibilities. Having a mental health plan gives me direction and reminds me to take care of myself while managing school and personal responsibilities. It helps me</p>
+                </div>
+            </div>
+
+            <div class="page" id="p7">
+                <div class="front">
+                    <h2 class="font-type">‎ </h2>
+                    <p class="font-hand">reduce stress, think clearly, and make better decisions during difficult situations.</p>
+                    <br><p style="text-align: justify;" class="font-hand indent">I will monitor my progress by checking my routines and habits daily and weekly. I will use checklists to to track it. I will also reflect at the end of each week to see what worked and what needs improvement. Through regular reflection and self-checking, I can slowly improve my mental well-being and stay balanced. </p>
+                    <p style="margin-top: 30px; text-align: center;"><i>"Your habits shape your identity, <br>and your identity shapes your habits."</i> <br><b>James Clear</b> </p>
+                </div>
+                <div class="back" style="justify-content: center; align-items: center; background: #2c3e50;">
+                    <h1 style="color: #d4af37; border-bottom: 2px solid #d4af37;">THE END</h1>
+                    <p style="color: #fff; margin-top: 20px;">Click left page to go back.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIC ---
+        const book = document.getElementById('book');
+        const papers = [];
+        for(let i=1; i<=7; i++) {
+            papers.push(document.getElementById(`p${i}`));
+        }
+
+        let currentLocation = 1;
+        let maxLocation = 8; // 6 papers, so max state is 7 (all flipped)
+
+        function openBook() {
+            book.classList.add("open");
+        }
+
+        function closeBook() {
+            book.classList.remove("open");
+        }
+
+        function goNext() {
+            if(currentLocation < maxLocation) {
+                // If we are at the start, center the book
+                if(currentLocation === 1) openBook();
+                
+                // Flip the current paper
+                papers[currentLocation - 1].classList.add("flipped");
+                
+                // Increment location
+                currentLocation++;
+                
+                // Fix Z-Index Logic:
+                // When we flip P1, P1 becomes the bottom of the Left stack.
+                // P2 becomes the top of the Right stack.
+                // We adjust z-index to ensure the "flipped" page doesn't hide the others below it on the right side
+                const justFlipped = papers[currentLocation - 2];
+                justFlipped.style.zIndex = currentLocation; // Moves it to top of left stack logic roughly
+            }
+        }
+
+        function goPrev() {
+            if(currentLocation > 1) {
+                // Decrement first
+                currentLocation--;
+                
+                const paperToReturn = papers[currentLocation - 1];
+                paperToReturn.classList.remove("flipped");
+                
+                // Reset Z-Index to default based on ID logic in CSS
+                setTimeout(() => {
+                    paperToReturn.style.zIndex = ""; 
+                }, 500); // Slight delay for smooth animation
+
+                // If back to start, close book
+                if(currentLocation === 1) closeBook();
+            }
+        }
+
+        // Event Listeners
+        papers.forEach(paper => {
+            // Front click = Next
+            paper.querySelector('.front').addEventListener('click', (e) => {
+                e.stopPropagation();
+                goNext();
+            });
+            // Back click = Prev
+            paper.querySelector('.back').addEventListener('click', (e) => {
+                e.stopPropagation();
+                goPrev();
+            });
+        });
+    </script>
+</body>
+</html>
